@@ -3118,7 +3118,7 @@ const DIR_UPDATED='2026-12-16'; // the one place to change the directory date (h
     path.projection(proj).digits(moving?0:1);
     const r = proj.scale();
     gGlow.attr('cx',W/2).attr('cy',H/2).attr('r',r*1.12).style('display',mode==='globe'?null:'none');
-    gSphere.attr('d',path);
+    if(moving){ proj.precision(0.4); gSphere.attr('d',path); proj.precision(0); } else gSphere.attr('d',path);   // ocean outline always smooth (one shape, cheap)
     gGrat.attr('d',path);
     if(mode==='globe'){ const half=Math.hypot(W,H)/2/proj.scale(); viewCap=[[-rotate[0],-rotate[1]], Math.min(Math.PI/2, half>=1?Math.PI/2:Math.asin(half))+0.03]; }
     else { viewCap=null; if(zoomK>1.6){ const c=proj.invert([W/2,H/2]); const cs=[[0,0],[W,0],[0,H],[W,H],[W/2,0],[W/2,H],[0,H/2],[W,H/2]].map(p=>proj.invert(p)); if(c && cs.every(p=>p&&isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[1])<89)){ const r=Math.max(...cs.map(p=>d3.geoDistance(c,p))); if(r<2.6) viewCap=[c,r+0.03]; } } }
@@ -4970,7 +4970,7 @@ const DIR_UPDATED='2026-12-16'; // the one place to change the directory date (h
       }
     }
     rctx.putImageData(out,0,0); rastQ=q;
-    if(!globe){ rctx.save(); rctx.globalCompositeOperation='destination-in'; rctx.setTransform(q,0,0,q,0,0); rctx.beginPath(); d3.geoPath(proj,rctx)({type:'Sphere'}); rctx.fillStyle='#000'; rctx.fill(); rctx.restore(); }
+    if(!globe){ rctx.save(); rctx.globalCompositeOperation='destination-in'; rctx.setTransform(q,0,0,q,0,0); rctx.beginPath(); { const pr=proj.precision(); proj.precision(0.4); d3.geoPath(proj,rctx)({type:'Sphere'}); proj.precision(pr); } rctx.fillStyle='#000'; rctx.fill(); rctx.restore(); }
   }
   function queueRaster(){
     const st=STYLES.find(s=>s.id===mapStyle); if(!st||!st.tex) return;
