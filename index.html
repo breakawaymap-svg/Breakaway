@@ -654,7 +654,7 @@
     <div class="chips" id="chips"></div>
     <div class="toggle" id="formerToggle" role="switch" aria-checked="false" tabindex="0"><span class="switch"></span><span class="tl">Show former cases<small>Existed after 1990; since ended, resolved or reversed</small></span><span class="badge" id="formerN"></span></div>
     <section class="recent" id="recent" aria-labelledby="recentH"><div class="fhead"><span class="t" id="recentH">Recently updated</span></div><div class="rlist" id="recentList"></div></section>
-    <footer>One primary category per entry; recognition, control and status are shown separately on each card. <a id="methodLink">How entries are chosen</a>.<span id="fbFoot"></span><br>Text © 2026 Breakaway, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
+    <footer>One primary category per entry; recognition, control and status are shown separately on each card. <a id="methodLink">How entries are chosen</a>. <a href="/directory/">All entries as pages</a>.<span id="fbFoot"></span><br>Text © 2026 Breakaway, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</footer>
   </aside>
   <main>
     <canvas id="rast" aria-hidden="true"></canvas>
@@ -5030,7 +5030,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
     document.querySelectorAll('.dirUpd').forEach(el=>{ el.textContent = el.dataset.f==='long' ? `${D.getUTCDate()} ${M[D.getUTCMonth()]} ${D.getUTCFullYear()}` : `${D.getUTCDate()} ${M[D.getUTCMonth()].slice(0,3)} ${D.getUTCFullYear()}`; }); }
   setStyle(mapStyle);
   document.getElementById('skipLink').addEventListener('click',e=>{ e.preventDefault(); if(dirOn) setDir(false); const b=document.getElementById('vGlobe'); b.focus(); });
-  function fromHash(){ const id=location.hash.slice(1); if(id==='directory'){ if(!dirOn) setDir(true,true); return; } if(dirOn) setDir(false); if(REGIONS.some(r=>r.id===id)) select(id,true); }
+  function fromHash(){ const id=location.hash.slice(1); if(id==='about'){ const ml=document.getElementById('methodLink'); if(ml) ml.click(); return; } if(id==='directory'){ if(!dirOn) setDir(true,true); return; } if(dirOn) setDir(false); if(REGIONS.some(r=>r.id===id)) select(id,true); }
   window.addEventListener('hashchange',fromHash);
   // expand button on the entry card: shown when the card has to scroll, or while it is expanded; the choice is kept for the next card
   { const card=document.getElementById('card'); let big=false; try{ big=localStorage.getItem('breakawayCardBig')==='1'; }catch(e){}
