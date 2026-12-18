@@ -809,7 +809,7 @@
   <h4>Licence and reuse</h4>
   <p>The text written for this site (entry descriptions, notes and this page) is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 (CC BY 4.0)</a>: you may reuse and adapt it, including commercially, as long as you credit Breakaway and link to breakawaymap.com. Map data and flags keep the licences of their own sources, listed above under Base map and Flags; the fonts (Fraunces, IBM Plex Sans, IBM Plex Mono) are under the SIL Open Font License; linked articles and documents belong to their publishers.</p>
   <h4>How to cite</h4>
-  <p>Breakaway: contested sovereignty, claims and borders. "[Entry name]", last checked [date shown on the card]. https://breakawaymap.com/#[entry]. Accessed [date].<br>Each card's address ends in its own tag (for example <code>#kosovo</code>): open the card and copy the address from your browser.</p>
+  <p>Breakaway: contested sovereignty, claims and borders. "[Entry name]", last checked [date shown on the card]. https://breakawaymap.com/[entry]/. Accessed [date].<br>Each entry has its own page (for example <code>breakawaymap.com/kosovo/</code>); the link is at the foot of its card on the map.</p>
   <h4>Privacy</h4>
   <p>The site sets no cookies and does no advertising. Fonts are served from this site, so your browser makes no request to Google. Your display choices (map style, names and capitals switches) are remembered only in your own browser's local storage and never leave your device.</p>
   <p>Corrections are sent by email from your own email program to the site's address. They are used only to review the correction and reply to you, are not shared or used for anything else, and are deleted once the correction has been dealt with. To have a message deleted sooner, just ask by email.</p>
@@ -3469,7 +3469,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
     card.classList.add('show'); card.scrollTop=0;
     card.querySelector('.close').onclick=closeCountry;
     card.querySelectorAll('.clitem').forEach(b=>b.onclick=()=>select(b.dataset.id,true));
-    const mb=card.querySelector('.clmeth'); if(mb) mb.onclick=ev=>{ ev.preventDefault(); const m=document.getElementById('methodBtn'); if(m) m.click(); setTimeout(()=>{ const t=document.getElementById('clMethod'); if(t) t.scrollIntoView({block:'start'}); },60); };
+    const mb=card.querySelector('.clmeth'); if(mb) mb.onclick=ev=>{ ev.preventDefault(); if(PAGE_BASE==='/'){ location.href='/about/#country-lookup'; return; } const m=document.getElementById('methodBtn'); if(m) m.click(); setTimeout(()=>{ const t=document.getElementById('clMethod'); if(t) t.scrollIntoView({block:'start'}); },60); };
     try{ history.replaceState(null,'',location.pathname+'?country='+a2); }catch(e){}
     return true;
   }
@@ -4796,7 +4796,10 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
   // Method modal
   const modal=document.getElementById('modal');
   const openM=()=>modal.classList.add('show'), closeM=()=>modal.classList.remove('show');
-  document.getElementById('methodBtn').onclick=openM; document.getElementById('methodLink').onclick=openM;
+  // On the website, About & method is its own page; elsewhere (e.g. the preview) it stays a pop-up
+  const goAbout = (h='') => { if(PAGE_BASE!=='/') return false; location.href='/about/'+h; return true; };
+  document.getElementById('methodBtn').onclick=()=>{ if(!goAbout()) openM(); };
+  { const ml=document.getElementById('methodLink'); if(PAGE_BASE==='/') ml.href='/about/'; ml.onclick=ev=>{ if(PAGE_BASE==='/') return; ev.preventDefault(); openM(); }; }
   document.getElementById('modalClose').onclick=closeM;
   // Corrections: offer webmail, the reader's email app, or copying the address (no navigation away from the map)
   function fbParts(name,id){
@@ -4914,7 +4917,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
   }
   document.getElementById('dirBtn').onclick=()=>setDir(true);
   document.getElementById('dirBack').onclick=()=>setDir(false);
-  document.getElementById('dirAbout').onclick=()=>openM();
+  document.getElementById('dirAbout').onclick=()=>{ if(!goAbout()) openM(); };
   dirJump.addEventListener('click',e=>{const a=e.target.closest('a'); if(!a) return; const s=document.getElementById('dir-'+a.dataset.k); if(s){ dirEl.scrollTo({top:s.offsetTop-dirEl.querySelector('.dtop').offsetHeight+10,behavior:'smooth'}); dirJump.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a)); }});
   const mainEl=document.querySelector('main');
   let dirSel=null;
@@ -5036,7 +5039,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
     document.querySelectorAll('.dirUpd').forEach(el=>{ el.textContent = el.dataset.f==='long' ? `${D.getUTCDate()} ${M[D.getUTCMonth()]} ${D.getUTCFullYear()}` : `${D.getUTCDate()} ${M[D.getUTCMonth()].slice(0,3)} ${D.getUTCFullYear()}`; }); }
   setStyle(mapStyle);
   document.getElementById('skipLink').addEventListener('click',e=>{ e.preventDefault(); if(dirOn) setDir(false); const b=document.getElementById('vGlobe'); b.focus(); });
-  function fromHash(){ const id=location.hash.slice(1); if(id==='about'){ const ml=document.getElementById('methodLink'); if(ml) ml.click(); return; } if(id==='directory'){ if(!dirOn) setDir(true,true); return; } if(dirOn) setDir(false); if(REGIONS.some(r=>r.id===id)) select(id,true); }
+  function fromHash(){ const id=location.hash.slice(1); if(id==='about'){ if(PAGE_BASE==='/'){ location.replace('/about/'); return; } openM(); return; } if(id==='directory'){ if(!dirOn) setDir(true,true); return; } if(dirOn) setDir(false); if(REGIONS.some(r=>r.id===id)) select(id,true); }
   window.addEventListener('hashchange',fromHash);
   // expand button on the entry card: shown when the card has to scroll, or while it is expanded; the choice is kept for the next card
   { const card=document.getElementById('card'); let big=false; try{ big=localStorage.getItem('breakawayCardBig')==='1'; }catch(e){}
