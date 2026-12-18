@@ -145,3 +145,5 @@ main.about{grid-template-columns:minmax(0,1fr) 260px}
 .toc a:hover{color:var(--text);border-left-color:var(--accent)}
 @media (max-width:900px){main.about .side{display:none}}
 .about .sticky{max-height:calc(100vh - 100px);overflow:auto;padding-right:6px}
+.locmap figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 18px 10px;font-size:13px;color:#c9d0e4;background:linear-gradient(transparent,rgba(11,16,32,.92) 55%);pointer-events:none}
+@media (max-width:900px){.locmap figcaption{position:static;background:none;padding:8px 2px 12px;color:var(--dim)}}
