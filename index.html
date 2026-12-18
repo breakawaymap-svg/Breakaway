@@ -3351,6 +3351,25 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
     }).on('end',()=>{flying=false;lastInteract=Date.now()});
   }
 
+  // used by the static-page builder: frame one entry, centred, the way its page map shows it
+  window.__shot = (id) => {
+    const d=REGIONS.find(r=>r.id===id); if(!d) return false;
+    if(mode!=='globe') setMode && setMode('globe');
+    select(id,false);
+    const geos=[]; const g0=regionGeo(d); if(g0) geos.push(g0.type==='Feature'?g0.geometry:g0);
+    const gc=RGEO_HI[id+'#contested']||RGEO[id+'#contested']; if(gc) geos.push(gc);
+    const cz=CLAIMS.find(c=>c.entry===id); if(cz) cz.shapes.forEach(sh=>{ const g=sh.geoHi||sh.geo; if(g) geos.push(g); });
+    const fit = geos.length ? {type:'GeometryCollection',geometries:geos} : null;
+    const c = fit ? d3.geoCentroid(fit) : [d.lon,d.lat];
+    const P=d3.geoOrthographic().rotate([-c[0],-c[1]]).clipAngle(90);
+    let s = 6371/(1800/W);
+    if(fit){ try{ P.fitExtent([[W*0.34,H*0.2],[W*0.66,H*0.8]], fit); if(isFinite(P.scale())) s=P.scale(); }catch(e){} }
+    s=Math.max(6371/(9000/W), Math.min(6371/(1100/W), s));
+    rotate=[-c[0],-c[1],0]; zoomK=s/baseScale; panY=0; moving=false; flying=false;
+    if(zoomK>=HI_K) loadHi();
+    draw(); return {k:zoomK, hi:hiState};
+  };
+  window.__hiState = () => hiState;
   // ---- Recognition layer
   const RSTYLE = {
     yes:{fill:'#f2b544', dot:'#f2b544', label:'Recognises'},
