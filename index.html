@@ -814,6 +814,7 @@
   <p>Breakaway: contested sovereignty, claims and borders. "[Entry name]", last checked [date shown on the card]. https://breakawaymap.com/[entry]/. Accessed [date].<br>Each entry has its own page (for example <code>breakawaymap.com/kosovo/</code>); the link is at the foot of its card on the map.</p>
   <h4>Privacy</h4>
   <p>The site sets no cookies and does no advertising. Fonts are served from this site, so your browser makes no request to Google. Your display choices (map style, names and capitals switches) are remembered only in your own browser's local storage and never leave your device.</p>
+  <p>Visits are counted with GoatCounter, a privacy-friendly service that uses no cookies and does not track you across sites. It records which page or entry was viewed, the referring site, and your approximate country, browser, operating system and screen size, without storing anything that identifies you. Only total counts are kept, and they are used solely to see which pages are read.</p>
   <p>Corrections are sent by email from your own email program to the site's address. They are used only to review the correction and reply to you, are not shared or used for anything else, and are deleted once the correction has been dealt with. To have a message deleted sooner, just ask by email.</p>
   <h4>Figures</h4>
   <p>Recognition counts are often disputed (Kosovo, Western Sahara). Population figures are rounded estimates. Treat both as approximate.</p>
@@ -2725,6 +2726,15 @@ let HIST_TOPO=null, HIST_GW=null, HIST_UN=null, HIST_CHG=null, HIST_TC=null, HIS
 <script>
 // Corrections address, put together in the browser so that it never appears whole in the page's source (which keeps most spam robots away)
 const FEEDBACK_EMAIL=['breakawaymap','gmail.com'].join('@');
+// Visit counts (GoatCounter: no cookies, no personal data). Only on breakawaymap.com, so previews and local copies are not counted
+const GC_ON = /(^|\.)breakawaymap\.com$/.test(location.hostname);
+const GC_Q = [];
+function gcCount(path, title){ if(!GC_ON) return; const go=()=>{ try{ window.goatcounter.count({path, title, event:false}); }catch(e){} };
+  if(window.goatcounter && window.goatcounter.count) go(); else GC_Q.push(go); }
+if(GC_ON){ const sc=document.createElement('script'); sc.async=true; sc.src='//gc.zgo.at/count.js'; sc.dataset.goatcounter='https://breakawaymap.goatcounter.com/count';
+  sc.onload=()=>{ const t=setInterval(()=>{ if(window.goatcounter && window.goatcounter.count){ clearInterval(t); GC_Q.splice(0).forEach(f=>f()); } },200); setTimeout(()=>clearInterval(t),8000); };
+  document.head.appendChild(sc); }
+
 // countries with their own page on the website (those holding, claiming or party to at least one entry)
 const COUNTRY_PAGES={"af":"afghanistan","ao":"angola","ar":"argentina","am":"armenia","az":"azerbaijan","bz":"belize","bt":"bhutan","br":"brazil","bn":"brunei","kh":"cambodia","cm":"cameroon","ca":"canada","cl":"chile","cn":"china","co":"colombia","km":"comoros","hr":"croatia","cu":"cuba","cy":"cyprus","cd":"democratic-republic-of-the-congo","dk":"denmark","dj":"djibouti","eg":"egypt","er":"eritrea","et":"ethiopia","fr":"france","ge":"georgia","gt":"guatemala","gy":"guyana","hn":"honduras","in":"india","id":"indonesia","ir":"iran","iq":"iraq","il":"israel","jm":"jamaica","jp":"japan","ke":"kenya","lb":"lebanon","ly":"libya","mg":"madagascar","mw":"malawi","my":"malaysia","mh":"marshall-islands","mu":"mauritius","md":"moldova","ma":"morocco","mm":"myanmar","np":"nepal","kp":"north-korea","pk":"pakistan","ps":"palestine","pg":"papua-new-guinea","pe":"peru","ph":"philippines","ru":"russia","rs":"serbia","si":"slovenia","so":"somalia","kr":"south-korea","ss":"south-sudan","es":"spain","sd":"sudan","sr":"suriname","sy":"syria","tw":"taiwan","tz":"tanzania","th":"thailand","tr":"turkey","ug":"uganda","ua":"ukraine","ae":"united-arab-emirates","gb":"united-kingdom","us":"united-states","uy":"uruguay","vu":"vanuatu","ve":"venezuela","vn":"vietnam","ye":"yemen"};
 // Former cases' outlines (Natural Earth admin-1 and disputed areas, public domain; whole countries by name), each with the note shown on its card and page
@@ -3476,6 +3486,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
     card.querySelectorAll('.clitem').forEach(b=>b.onclick=()=>select(b.dataset.id,true));
     const mb=card.querySelector('.clmeth'); if(mb) mb.onclick=ev=>{ ev.preventDefault(); if(PAGE_BASE==='/'){ location.href='/about/#country-lookup'; return; } const m=document.getElementById('methodBtn'); if(m) m.click(); setTimeout(()=>{ const t=document.getElementById('clMethod'); if(t) t.scrollIntoView({block:'start'}); },60); };
     try{ history.replaceState(null,'',location.pathname+'?country='+a2); }catch(e){}
+    gcCount('/?country='+a2, 'Lookup: '+c.d);
     return true;
   }
   function closeCountry(){ card.classList.remove('show'); card.dataset.kind=''; clSet=null; clSelf=null; draw(); try{ history.replaceState(null,'',location.pathname); }catch(e){} }
@@ -4803,7 +4814,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
     if(d){
       if(d.cat==='former' && !showFormer) setFormer(true);
       if(d.cat!=='former' && !active.has(d.cat)){ active.add(d.cat); syncChips(); }
-      showCard(d); if(fly) flyTo(d); document.title=d.name+' · Breakaway';
+      showCard(d); if(fly) flyTo(d); document.title=d.name+' · Breakaway'; gcCount('/#'+d.id, 'Map: '+d.name);
       try{ if(location.hash!=='#'+id || location.search) history.replaceState(null,'',location.pathname+'#'+id);}catch(e){}
     } else { card.classList.remove('show'); card.dataset.kind=''; document.title=DOC_TITLE; try{history.replaceState(null,'',location.pathname)}catch(e){} }
     renderList(); if(fly && d) requestDraw(); else draw(); syncClmKey();
