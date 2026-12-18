@@ -2991,6 +2991,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
     if(polys.length) RGEO[c.entry]=windFix({type:'MultiPolygon',coordinates:polys}); });
   const useHi = () => zoomK>=HI_K && hiState===2 && (FULLMV||!moving);
   const regionGeo = d => { const k=d._geoKey||d.id; return (useHi() && RGEO_HI[k]) || RGEO[k] || G(byName.get(d.poly)); };
+  window.__geoHooks={ regionGeo:d=>RGEO_HI[d._geoKey||d.id]||RGEO[d._geoKey||d.id]||(byName.get(d.poly)||{}).hi||G(byName.get(d.poly)), byName, loadHi, get hiState(){return hiState}, get hiExtra(){return hiExtra} };   // used by the static-page builder
   // drawn as 'claimed, not held': declared-independence movements, plus claims whose holder controls little or none of the area
   const CLAIMED_IDS=new Set(['jubaland','western-sahara','palestine']);
   const CLAIMED_STYLE=d=>!!d._geoKey||d.cat==='udi'||CLAIMED_IDS.has(d.id);
@@ -3603,6 +3604,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
   antBtn.onclick=()=>setAnt(!antOn);
   // ---- Competing claims layer (data from claims.js)
   const CLAIMS = CLAIM_LIST.map(c=>Object.assign({}, c, { name: (REGIONS.find(r=>r.id===c.entry)||{}).name || c.entry }));
+  if(window.__geoHooks) window.__geoHooks.CLAIMS=CLAIMS;
   const PTY = k => ({ code:k, who:CLAIM_PARTIES[k][0], color:CLAIM_PARTIES[k][1] });
   function fixGeo(polys){ return {type:'MultiPolygon', coordinates: polys.map(p=>{ const f={type:'Polygon',coordinates:p}; return d3.geoArea(f)>2*Math.PI ? p.map(r=>r.slice().reverse()) : p; })}; }
   const CSHAPES=[];
