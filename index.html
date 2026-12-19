@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Breakaway Map: unrecognised states, breakaway regions and disputed territories</title>
-<meta name="description" content="Breakaway Map is a live map of the world's unrecognised states, breakaway regions and disputed territories: who claims them, who controls them and who recognises them, with sources for every entry.">
+<title>Breakaway Map: unrecognised states and disputed territories</title>
+<meta name="description" content="A live map of the world's unrecognised states, breakaway regions and disputed territories: who claims, controls and recognises each, with sources.">
 <link rel="canonical" href="https://breakawaymap.com/">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -323,7 +323,7 @@
   .dir .dbar{max-width:1320px;margin:0 auto;padding:16px 28px 12px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
   .dir .dtitle{flex:1;min-width:240px}
   .dir .dtitle .eyebrow{justify-content:flex-start}
-  .dir h1{margin:6px 0 0;font-size:28px}
+  .dir .dh1{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:6px 0 0;font-size:28px}
   .dir .dacts{display:flex;gap:8px}
   .dir .dacts .btn{padding:8px 14px}
   .dir .dacts .btn.primary{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:600}
@@ -365,7 +365,7 @@
   .tile.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
   .dir .card .dirmap{margin:12px 0 0;width:100%}
   @media (max-width:820px){ .dir .card{top:auto;left:0;right:0;bottom:0;width:auto;max-height:82vh;border-radius:16px 16px 0 0;animation:rise .22s ease-out} }
-  @media (max-width:820px){ .dir .dbar,.dir .jump,.dir .dbody{padding-left:14px;padding-right:14px} .dir .grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px} .dir h1{font-size:24px} .dir .jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .tile .tf{padding:12px} .tile .tf{padding:12px 10px} .tile .tf.n2{--fh:42px} .tile .tf.n3{--fh:28px} .tile .tf.n4,.tile .tf.n5,.tile .tf.n6{--fh:24px} .tile .tn{font-size:13px} }
+  @media (max-width:820px){ .dir .dbar,.dir .jump,.dir .dbody{padding-left:14px;padding-right:14px} .dir .grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px} .dir .dh1{font-size:24px} .dir .jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .tile .tf{padding:12px} .tile .tf{padding:12px 10px} .tile .tf.n2{--fh:42px} .tile .tf.n3{--fh:28px} .tile .tf.n4,.tile .tf.n5,.tile .tf.n6{--fh:24px} .tile .tn{font-size:13px} }
   .dir .dacts{align-items:center;flex-wrap:wrap}
   .dir .dseg{display:flex;background:rgba(18,26,46,.88);border:1px solid var(--line);border-radius:8px;overflow:hidden}
   .dir .dseg button{padding:8px 12px}
@@ -701,7 +701,7 @@
 <div class="dir" id="dir" aria-hidden="true">
   <div class="dtop">
     <div class="dbar">
-      <div class="dtitle"><div class="eyebrow"><span>Directory view · <span id="dirCount"></span></span></div><h1>Breakaway</h1></div>
+      <div class="dtitle"><div class="eyebrow"><span>Directory view · <span id="dirCount"></span></span></div><div class="dh1" role="heading" aria-level="2">Breakaway</div></div>
       <div class="dacts"><div class="seg dseg" id="dirLayout" role="group" aria-label="Layout"><button data-l="cards">Cards</button><button data-l="list">Compact list</button></div><button class="btn" id="dirAbout">About &amp; method</button><button class="btn primary" id="dirBack">Map view</button></div>
     </div>
     <nav class="jump" id="dirJump"></nav>
