@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Breakaway: contested sovereignty, claims and borders</title>
-<meta name="description" content="A live map of the world's unrecognised states, breakaway regions and disputed territories: who claims them, who controls them and who recognises them, with sources for every entry.">
+<title>Breakaway Map: unrecognised states, breakaway regions and disputed territories</title>
+<meta name="description" content="Breakaway Map is a live map of the world's unrecognised states, breakaway regions and disputed territories: who claims them, who controls them and who recognises them, with sources for every entry.">
 <link rel="canonical" href="https://breakawaymap.com/">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Breakaway">
-<meta property="og:title" content="Breakaway: contested sovereignty, claims and borders">
+<meta property="og:site_name" content="Breakaway Map">
+<meta property="og:title" content="Breakaway Map: unrecognised states, breakaway regions and disputed territories">
 <meta property="og:description" content="A live map of unrecognised states, breakaway regions and disputed territories: who claims them, who controls them and who recognises them.">
 <meta property="og:url" content="https://breakawaymap.com/">
 <meta property="og:image" content="https://breakawaymap.com/og.png">
@@ -19,7 +19,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A dark globe with disputed territories marked, under the title Breakaway">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Breakaway: contested sovereignty, claims and borders">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://breakawaymap.com/#website", "name": "Breakaway Map", "alternateName": ["Breakaway", "breakawaymap.com"], "url": "https://breakawaymap.com/", "description": "A live map of the world's unrecognised states, breakaway regions and disputed territories: who claims them, who controls them and who recognises them.", "inLanguage": "en-GB", "publisher": {"@id": "https://breakawaymap.com/#org"}}, {"@type": "Organization", "@id": "https://breakawaymap.com/#org", "name": "Breakaway Map", "alternateName": "Breakaway", "url": "https://breakawaymap.com/", "logo": "https://breakawaymap.com/apple-touch-icon.png"}, {"@type": "WebApplication", "name": "Breakaway Map", "url": "https://breakawaymap.com/", "applicationCategory": "ReferenceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}}]}</script>
+<meta name="twitter:title" content="Breakaway Map: unrecognised states, breakaway regions and disputed territories">
 <meta name="twitter:description" content="A live map of unrecognised states, breakaway regions and disputed territories, with sources for every entry.">
 <meta name="twitter:image" content="https://breakawaymap.com/og.png">
 <!-- fonts are served from this site (Fraunces, IBM Plex Sans and IBM Plex Mono, SIL Open Font License), so visitors' browsers make no request to Google -->
@@ -648,7 +649,7 @@
     <header>
       <div class="eyebrow"><span title="Date the directory was last updated; each card has its own last-checked date">Last updated <span class="dirUpd" data-f="short"></span></span><button id="methodBtn">About &amp; method</button></div>
       <h1>Breakaway</h1>
-      <p class="sub">The world's unrecognised states, breakaway regions and disputed territories: who claims them, who controls them and who recognises them.</p>
+      <p class="sub">A live map of the world's unrecognised states, breakaway regions and disputed territories: who claims them, who controls them and who recognises them.</p>
     </header>
     <div class="search">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -4814,7 +4815,7 @@ const DIR_UPDATED='2026-12-18'; // the one place to change the directory date (h
     if(d){
       if(d.cat==='former' && !showFormer) setFormer(true);
       if(d.cat!=='former' && !active.has(d.cat)){ active.add(d.cat); syncChips(); }
-      showCard(d); if(fly) flyTo(d); document.title=d.name+' · Breakaway'; gcCount('/#'+d.id, 'Map: '+d.name);
+      showCard(d); if(fly) flyTo(d); document.title=d.name+' · Breakaway Map'; gcCount('/#'+d.id, 'Map: '+d.name);
       try{ if(location.hash!=='#'+id || location.search) history.replaceState(null,'',location.pathname+'#'+id);}catch(e){}
     } else { card.classList.remove('show'); card.dataset.kind=''; document.title=DOC_TITLE; try{history.replaceState(null,'',location.pathname)}catch(e){} }
     renderList(); if(fly && d) requestDraw(); else draw(); syncClmKey();
