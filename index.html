@@ -2782,7 +2782,7 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
   const offView = f => { if(!viewCap || !f.cap) return false; return d3.geoDistance(f.cap[0],viewCap[0]) - f.cap[1] > viewCap[1]; };
   let moving=false, idleTimer=null, lastDrawT=0, drawRQ=0;
   // full-detail outlines are kept while the map moves (no switch to simplified shapes mid-gesture)
-  let FULLMV=true; try{ if(localStorage.getItem('breakawaySimplify')==='on') FULLMV=false; }catch(e){} window.__fullMv=v=>{ FULLMV=v; };
+  let FULLMV=true; try{ const sv=localStorage.getItem('breakawaySimplify'); const touch=(navigator.maxTouchPoints>0)&&matchMedia('(hover: none)').matches; if(sv==='on' || (touch && sv!=='off')) FULLMV=false; }catch(e){} window.__fullMv=v=>{ FULLMV=v; };
   const G = f => (f && f.hi && zoomK>=HI_K && (FULLMV||!moving)) ? f.hi : (!FULLMV && moving && zoomK<3 && f && f.lo) ? f.lo : f;
   // level of detail: outlines are thinned (Douglas-Peucker, in degrees) to what can be seen at the current zoom; cached per zoom step
   const LODC=new WeakMap();
@@ -3200,7 +3200,7 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
   const clampK=k=>Math.max(K_MIN,Math.min(K_MAX,k));
   function stopFlights(){ d3.interrupt(document.documentElement); flying=false; if(typeof stopMomentum==='function') stopMomentum(); }
   // set zoom to k while keeping geographic point g (default: whatever is under screen point s) fixed at s
-  function zoomAt(s,k,g){
+  function zoomAt(s,k,g,noDraw){
     proj.scale(baseScale*zoomK).translate([baseT[0],baseT[1]+panY]); if(mode==='globe') proj.rotate(rotate); else proj.rotate([rotate[0],0,0]);
     if(!g){ g = proj.invert(s); if(mode==='globe' && g && d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2-0.02) g=null; }
     zoomK=clampK(k);
@@ -3217,7 +3217,7 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
       }
       if(rotate[0]>180) rotate[0]-=360; else if(rotate[0]<-180) rotate[0]+=360;
     }
-    lastInteract=Date.now(); draw();
+    lastInteract=Date.now(); if(!noDraw) requestDraw();
   }
   // smooth wheel / trackpad zoom anchored at the cursor
   let wheelTarget=null, wheelAnchor=null, wheelGeo=null, wheelTimer=null;
@@ -3245,10 +3245,11 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
   // drag: the point you grab follows the cursor
   let dragStart=null, pinchOn=false;
   svg.call(d3.drag()
-    .filter(e=>!e.ctrlKey && !e.button && !pinchOn)
+    .filter(e=>!e.ctrlKey && !e.button && !pinchOn && !(e.touches && e.touches.length>1))
     .on('start',e=>{stopFlights(); vel=[]; if(wheelTimer){cancelAnimationFrame(wheelTimer);wheelTimer=null;} dragStart={x:e.x,y:e.y,r:rotate.slice(),py:panY};lastInteract=Date.now(); svg.style('cursor','grabbing')})
     .on('drag',e=>{
-      if(pinchOn||!dragStart) return;
+      if(pinchOn) return;
+      if(!dragStart){ dragStart={x:e.x,y:e.y,r:rotate.slice(),py:panY}; vel=[]; }
       const k = 57.2958/(baseScale*zoomK);
       rotate[0] = dragStart.r[0] + (e.x-dragStart.x)*k;
       if(mode==='globe') rotate[1] = Math.max(-90,Math.min(90,dragStart.r[1] - (e.y-dragStart.y)*k));
@@ -3277,9 +3278,36 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
   // two-finger pinch, anchored between the fingers
   let pinch0=null;
   const mid=t=>{const b=svg.node().getBoundingClientRect();return [(t[0].clientX+t[1].clientX)/2-b.left,(t[0].clientY+t[1].clientY)/2-b.top]};
-  svg.node().addEventListener('touchstart',e=>{ if(e.touches.length===2){ stopFlights(); pinchOn=true; dragStart=null; const m=mid(e.touches); proj.scale(baseScale*zoomK); const g=proj.invert(m); pinch0={d:dist(e.touches),k:zoomK,g:(g&&isFinite(g[0]))?g:null}; } },{passive:true});
-  svg.node().addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinch0){ zoomAt(mid(e.touches), pinch0.k*dist(e.touches)/pinch0.d, pinch0.g); } },{passive:true});
-  svg.node().addEventListener('touchend',e=>{ if(e.touches.length<2){ pinch0=null; setTimeout(()=>{pinchOn=false},60); } },{passive:true});
+  const setProj=()=>{ proj.scale(baseScale*zoomK).translate([baseT[0],baseT[1]+panY]); if(mode==='globe') proj.rotate(rotate); else proj.rotate([rotate[0],0,0]); };
+  const pinchAnchor=m=>{ setProj(); const g=proj.invert(m); return (g&&isFinite(g[0])&&!(mode==='globe'&&d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2-0.02))?g:null; };
+  // while pinching, the drawn map is scaled with a CSS transform (cheap on phones) and properly redrawn every so often and when the fingers lift
+  const pvEls=()=>[svg.node(), document.getElementById('rast')].filter(Boolean);
+  let pv=null, pvRaf=0;
+  function pvSet(t){ pvEls().forEach(el=>{ el.style.transformOrigin='0 0'; el.style.willChange=t?'transform':''; el.style.transform=t||''; }); }
+  function pvCommit(){ if(pvRaf){cancelAnimationFrame(pvRaf);pvRaf=0;} pvSet(''); draw(); if(pv){ pv.k0=zoomK; pv.m0=pv.m; pv.last=performance.now(); } }
+  function pinchBegin(e){ stopFlights(); stopMomentum(); if(wheelTimer){cancelAnimationFrame(wheelTimer);wheelTimer=null;} pinchOn=true; dragStart=null; vel=[];
+    if(pv) pvCommit();
+    const m=mid(e.touches); pinch0={d:Math.max(1,dist(e.touches)),k:zoomK,m,g:pinchAnchor(m),r:rotate.slice(),py:panY};
+    pv={m0:m,m,k0:zoomK,last:performance.now()}; }
+  svg.node().addEventListener('touchstart',e=>{ if(e.touches.length>=2){ e.preventDefault(); pinchBegin(e); } },{passive:false,capture:true});   // capture: d3.drag stops the event from reaching later listeners
+  svg.node().addEventListener('touchmove',e=>{
+    if(e.touches.length<2||!pinch0) return; e.preventDefault();
+    const m=mid(e.touches), k=pinch0.k*dist(e.touches)/pinch0.d;
+    if(pinch0.g) zoomAt(m, k, pinch0.g, true);
+    else { // anchor fell off the globe's edge: zoom about the centre and pan by the fingers' movement
+      zoomK=clampK(k); const kk=57.2958/(baseScale*zoomK);
+      rotate[0]=pinch0.r[0]+(m[0]-pinch0.m[0])*kk;
+      if(mode==='globe') rotate[1]=Math.max(-90,Math.min(90,pinch0.r[1]-(m[1]-pinch0.m[1])*kk)); else panY=pinch0.py+(m[1]-pinch0.m[1]);
+      lastInteract=Date.now();
+    }
+    if(!pv) pv={m0:m,m,k0:zoomK,last:performance.now()};
+    pv.m=m; const sc=zoomK/pv.k0;
+    if(sc>2 || sc<0.5 || performance.now()-pv.last>450) pvCommit();
+    else if(!pvRaf) pvRaf=requestAnimationFrame(()=>{ pvRaf=0; if(!pv) return; const sc2=zoomK/pv.k0; pvSet(`translate(${pv.m[0]-sc2*pv.m0[0]}px,${pv.m[1]-sc2*pv.m0[1]}px) scale(${sc2})`); });
+  },{passive:false,capture:true});
+  svg.node().addEventListener('touchend',e=>{ if(e.touches.length>=2){ pinchBegin(e); return; } if(e.touches.length<2){ pinch0=null; if(pv){ pvCommit(); pv=null; } setTimeout(()=>{pinchOn=false},80); } },{passive:true,capture:true});
+  svg.node().addEventListener('touchcancel',()=>{ pinch0=null; if(pv){ pvCommit(); pv=null; } pinchOn=false; },{passive:true,capture:true});
+  ['gesturestart','gesturechange','gestureend'].forEach(t=>svg.node().addEventListener(t,e=>e.preventDefault(),{passive:false})); // iOS Safari page zoom
   function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
 
   // double-click (or double-tap): centre on that exact spot and zoom in; shift+double-click zooms out
@@ -3312,7 +3340,7 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
     const t=e.changedTouches[0], now=Date.now(), pt=[t.clientX,t.clientY];
     if(now-lastTap<320 && lastTapPt && Math.hypot(pt[0]-lastTapPt[0],pt[1]-lastTapPt[1])<30){
       const b=svg.node().getBoundingClientRect(), s=[pt[0]-b.left,pt[1]-b.top];
-      proj.scale(baseScale*zoomK); const g=proj.invert(s);
+      setProj(); const g=proj.invert(s);
       if(g&&isFinite(g[0])&&!(mode==='globe'&&d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2)) zoomToPoint(g, clampK(zoomK*2.5));
       lastTap=0; return;
     }
