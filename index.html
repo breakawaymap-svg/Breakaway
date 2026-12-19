@@ -3200,9 +3200,10 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
   const clampK=k=>Math.max(K_MIN,Math.min(K_MAX,k));
   function stopFlights(){ d3.interrupt(document.documentElement); flying=false; if(typeof stopMomentum==='function') stopMomentum(); }
   // set zoom to k while keeping geographic point g (default: whatever is under screen point s) fixed at s
+  function onMap(g,s){ if(!g||!isFinite(g[0])||!isFinite(g[1])||Math.abs(g[1])>90) return false; const p=proj(g); return !!p && Math.hypot(p[0]-s[0],p[1]-s[1])<2; }
   function zoomAt(s,k,g,noDraw){
     proj.scale(baseScale*zoomK).translate([baseT[0],baseT[1]+panY]); if(mode==='globe') proj.rotate(rotate); else proj.rotate([rotate[0],0,0]);
-    if(!g){ g = proj.invert(s); if(mode==='globe' && g && d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2-0.02) g=null; }
+    if(!g){ g = proj.invert(s); if(!onMap(g,s) || (mode==='globe' && d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2-0.02)) g=null; }
     zoomK=clampK(k);
     if(g && isFinite(g[0])){
       for(let i=0;i<4;i++){
@@ -3215,7 +3216,7 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
           rotate[0]+= (s[0]-p[0])/proj.scale()*57.2958; panY+= s[1]-p[1];
         }
       }
-      if(rotate[0]>180) rotate[0]-=360; else if(rotate[0]<-180) rotate[0]+=360;
+      rotate[0]=((rotate[0]+180)%360+360)%360-180;
     }
     lastInteract=Date.now(); if(!noDraw) requestDraw();
   }
@@ -3236,7 +3237,7 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
     const [x,y]=d3.pointer(e,svg.node());
     if(!wheelTimer || !wheelAnchor || Math.hypot(x-wheelAnchor[0],y-wheelAnchor[1])>4){
       proj.scale(baseScale*zoomK).translate([baseT[0],baseT[1]+panY]); if(mode==='globe') proj.rotate(rotate); else proj.rotate([rotate[0],0,0]);
-      const g=proj.invert([x,y]); wheelGeo=(g&&isFinite(g[0])&&!(mode==='globe'&&d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2-0.02))?g:null;
+      const g=proj.invert([x,y]); wheelGeo=(onMap(g,[x,y])&&!(mode==='globe'&&d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2-0.02))?g:null;
     }
     wheelTarget=clampK((wheelTimer?wheelTarget:zoomK)*f); wheelAnchor=[x,y];
     if(!wheelTimer) wheelTimer=requestAnimationFrame(wheelStep);
@@ -3279,34 +3280,30 @@ const DIR_UPDATED='2026-12-19'; // the one place to change the directory date (h
   let pinch0=null;
   const mid=t=>{const b=svg.node().getBoundingClientRect();return [(t[0].clientX+t[1].clientX)/2-b.left,(t[0].clientY+t[1].clientY)/2-b.top]};
   const setProj=()=>{ proj.scale(baseScale*zoomK).translate([baseT[0],baseT[1]+panY]); if(mode==='globe') proj.rotate(rotate); else proj.rotate([rotate[0],0,0]); };
-  const pinchAnchor=m=>{ setProj(); const g=proj.invert(m); return (g&&isFinite(g[0])&&!(mode==='globe'&&d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2-0.02))?g:null; };
-  // while pinching, the drawn map is scaled with a CSS transform (cheap on phones) and properly redrawn every so often and when the fingers lift
-  const pvEls=()=>[svg.node(), document.getElementById('rast')].filter(Boolean);
-  let pv=null, pvRaf=0;
-  function pvSet(t){ pvEls().forEach(el=>{ el.style.transformOrigin='0 0'; el.style.willChange=t?'transform':''; el.style.transform=t||''; }); }
-  function pvCommit(){ if(pvRaf){cancelAnimationFrame(pvRaf);pvRaf=0;} pvSet(''); draw(); if(pv){ pv.k0=zoomK; pv.m0=pv.m; pv.last=performance.now(); } }
+  const pinchAnchor=m=>{ setProj(); const g=proj.invert(m); return (onMap(g,m)&&!(mode==='globe'&&d3.geoDistance(g,[-rotate[0],-rotate[1]])>Math.PI/2-0.02))?g:null; };
+  // two-finger pinch: spread zooms, moving both fingers pans. On the globe this uses simple linear maths (stable anywhere on the globe);
+  // on the flat map the point between the fingers stays put.
   function pinchBegin(e){ stopFlights(); stopMomentum(); if(wheelTimer){cancelAnimationFrame(wheelTimer);wheelTimer=null;} pinchOn=true; dragStart=null; vel=[];
-    if(pv) pvCommit();
-    const m=mid(e.touches); pinch0={d:Math.max(1,dist(e.touches)),k:zoomK,m,g:pinchAnchor(m),r:rotate.slice(),py:panY};
-    pv={m0:m,m,k0:zoomK,last:performance.now()}; }
+    const m=mid(e.touches); pinch0={d:Math.max(1,dist(e.touches)),k:zoomK,m,g:mode==='globe'?null:pinchAnchor(m),r:rotate.slice(),py:panY}; }
   svg.node().addEventListener('touchstart',e=>{ if(e.touches.length>=2){ e.preventDefault(); pinchBegin(e); } },{passive:false,capture:true});   // capture: d3.drag stops the event from reaching later listeners
   svg.node().addEventListener('touchmove',e=>{
     if(e.touches.length<2||!pinch0) return; e.preventDefault();
-    const m=mid(e.touches), k=pinch0.k*dist(e.touches)/pinch0.d;
-    if(pinch0.g) zoomAt(m, k, pinch0.g, true);
-    else { // anchor fell off the globe's edge: zoom about the centre and pan by the fingers' movement
-      zoomK=clampK(k); const kk=57.2958/(baseScale*zoomK);
-      rotate[0]=pinch0.r[0]+(m[0]-pinch0.m[0])*kk;
-      if(mode==='globe') rotate[1]=Math.max(-90,Math.min(90,pinch0.r[1]-(m[1]-pinch0.m[1])*kk)); else panY=pinch0.py+(m[1]-pinch0.m[1]);
-      lastInteract=Date.now();
-    }
-    if(!pv) pv={m0:m,m,k0:zoomK,last:performance.now()};
-    pv.m=m; const sc=zoomK/pv.k0;
-    if(sc>2 || sc<0.5 || performance.now()-pv.last>450) pvCommit();
-    else if(!pvRaf) pvRaf=requestAnimationFrame(()=>{ pvRaf=0; if(!pv) return; const sc2=zoomK/pv.k0; pvSet(`translate(${pv.m[0]-sc2*pv.m0[0]}px,${pv.m[1]-sc2*pv.m0[1]}px) scale(${sc2})`); });
+    const m=mid(e.touches), k=clampK(pinch0.k*dist(e.touches)/pinch0.d);
+    if(mode==='globe'){
+      const R0=baseScale*pinch0.k, R=baseScale*k, cx=baseT[0], cy=baseT[1];
+      zoomK=k;
+      // zooming in keeps the spot between the fingers in place; zooming out just zooms and follows the fingers (no swing towards the poles)
+      const ux = k>=pinch0.k ? (m[0]-cx)/R-(pinch0.m[0]-cx)/R0 : (m[0]-pinch0.m[0])/R;
+      const uy = k>=pinch0.k ? (m[1]-cy)/R-(pinch0.m[1]-cy)/R0 : (m[1]-pinch0.m[1])/R;
+      rotate[0]=pinch0.r[0]+ux*57.2958;
+      rotate[1]=Math.max(-90,Math.min(90,pinch0.r[1]-uy*57.2958));
+      if(rotate[0]>180) rotate[0]-=360; else if(rotate[0]<-180) rotate[0]+=360;
+      lastInteract=Date.now(); requestDraw();
+    } else if(pinch0.g){ zoomAt(m, k, pinch0.g); }
+    else { zoomK=k; const kk=57.2958/(baseScale*zoomK); rotate[0]=pinch0.r[0]+(m[0]-pinch0.m[0])*kk; panY=pinch0.py+(m[1]-pinch0.m[1]); lastInteract=Date.now(); requestDraw(); }
   },{passive:false,capture:true});
-  svg.node().addEventListener('touchend',e=>{ if(e.touches.length>=2){ pinchBegin(e); return; } if(e.touches.length<2){ pinch0=null; if(pv){ pvCommit(); pv=null; } setTimeout(()=>{pinchOn=false},80); } },{passive:true,capture:true});
-  svg.node().addEventListener('touchcancel',()=>{ pinch0=null; if(pv){ pvCommit(); pv=null; } pinchOn=false; },{passive:true,capture:true});
+  svg.node().addEventListener('touchend',e=>{ if(e.touches.length>=2){ pinchBegin(e); return; } if(e.touches.length<2){ pinch0=null; setTimeout(()=>{pinchOn=false},80); } },{passive:true,capture:true});
+  svg.node().addEventListener('touchcancel',()=>{ pinch0=null; pinchOn=false; },{passive:true,capture:true});
   ['gesturestart','gesturechange','gestureend'].forEach(t=>svg.node().addEventListener(t,e=>e.preventDefault(),{passive:false})); // iOS Safari page zoom
   function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
 
