@@ -1,4 +1,13 @@
 User-agent: *
 Allow: /
 
+# Flags appear on many pages but are not original to this site: keep them out of image search
+User-agent: Googlebot-Image
+Disallow: /flags/
+Allow: /
+
+User-agent: bingbot
+Disallow: /flags/
+Allow: /
+
 Sitemap: https://breakawaymap.com/sitemap.xml
