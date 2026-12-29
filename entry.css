@@ -253,3 +253,8 @@ main.notmap{display:block;max-width:880px}
 .gfacts dt{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .gfacts dd{margin:2px 0 0;font-size:14.5px;color:#d4daec}
 .gonmap{padding-left:20px}.gonmap li{color:#d4daec;line-height:1.55;margin-bottom:10px}.gonmap a{color:#a9c1ff}
+.gmap{margin:16px 0 0}.gmap img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+.gmap figcaption{font-size:13px;color:var(--muted);line-height:1.5;margin-top:8px}
+.gkey{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1.5px solid #b49cff;background:repeating-linear-gradient(45deg,rgba(180,156,255,.6) 0 2px,rgba(180,156,255,.2) 2px 5px)}
+.gkey.home{border-color:#f2b544;background:#33416a;margin-left:4px}
+.gonmap{list-style:none;padding-left:0}.gflag{width:28px;height:auto;border-radius:3px;vertical-align:-3px;margin-right:9px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
