@@ -673,9 +673,9 @@
       <button class="btn" id="styleBtn" aria-haspopup="true" aria-expanded="false" title="Change the base map"><span class="sw" id="styleSw"></span><span id="styleName">Default</span> ▾</button>
       <div class="stylemenu" id="styleMenu" role="menu"></div>
     </div>
-    <div class="hint" id="mapHint">Drag to rotate the globe · scroll or double-click to zoom · click a marker</div>
+    <div class="hint" id="mapHint">Drag to pan · scroll or double-click to zoom · click a marker</div>
     <div class="controls">
-      <div class="seg"><button id="vGlobe" class="on">Globe</button><button id="vFlat">Flat map</button></div>
+      <div class="seg"><button id="vGlobe">Globe</button><button id="vFlat" class="on">Flat map</button></div>
       <button class="btn" id="dirBtn" title="Browse every entry as a flag directory">Directory view</button>
       <button class="btn" id="recBtn" aria-pressed="false" title="Shade the countries that recognise an entity">Recognition</button>
       <button class="btn" id="clmBtn" aria-pressed="false" title="Show the areas claimed in territorial disputes">Competing claims</button>
@@ -5843,7 +5843,7 @@ const COURTS = [
     card.addEventListener('load',()=>apply(),true);
     document.addEventListener('keydown',e=>{ if(e.key==='Escape' && big && card.classList.contains('show')){ big=false; try{ localStorage.setItem('breakawayCardBig','0'); }catch(_){} apply(); } });
   }
-  renderLegend(); renderList(); size(); fromHash(); if(!location.hash) fromQuery();
+  renderLegend(); renderList(); setMode('flat'); fromHash(); if(!location.hash) fromQuery();
 })();
 </script>
 </body>
