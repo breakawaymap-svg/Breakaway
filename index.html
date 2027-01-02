@@ -228,6 +228,8 @@
   .wedge.unclaimed{fill:url(#hatch);fill-opacity:1;stroke:#9aa3b8;stroke-dasharray:4 3}
   .antkey{position:absolute;left:16px;top:52px;background:rgba(18,26,46,.92);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);display:none;max-width:250px}
   .antkey.show{display:block}
+  .icjkey{max-width:270px} .icjkey .ir{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;color:var(--muted);font-size:12px;background:none;border:0;width:100%;text-align:left} .icjkey .ir:hover{color:var(--text)} .icjkey .ir.off{opacity:.35} .icjkey .ir b{margin-left:auto;font-weight:500;color:var(--dim)} .icjkey .sw{display:inline-block;width:26px;height:15px;border-radius:4px;border:1.5px solid #0b1020} .icjkey p{margin:8px 0 0;line-height:1.45}
+  .icjb rect{stroke:#0b1020;stroke-width:2} .icjb text{font:700 9.5px "IBM Plex Mono",ui-monospace,monospace;fill:#0b1020;pointer-events:none} .icjb{cursor:pointer} .icjb.sel rect,.icjb.sel circle{stroke:#fff;stroke-width:2.5} .icjb circle{stroke:#0b1020;stroke-width:1.5}
   .antkey .lt{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
   .antkey button{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--muted);font-size:12px;padding:3px 0;cursor:pointer;width:100%;text-align:left}
   .antkey button:hover{color:var(--text)}
@@ -679,6 +681,7 @@
       <button class="btn" id="clmBtn" aria-pressed="false" title="Show the areas claimed in territorial disputes">Competing claims</button>
       <button class="btn" id="eezBtn" aria-pressed="false" title="Show exclusive economic zones and overlapping sea claims">Sea zones</button>
       <button class="btn" id="antBtn" aria-pressed="false" title="Show Antarctic territorial claims">Antarctic claims</button>
+      <button class="btn" id="icjBtn" aria-pressed="false" title="Show international court and arbitration cases over borders, islands and territory">Court cases</button>
       <button class="btn" id="tlBtn" aria-pressed="false" title="See how borders changed from 1945 to today">Timeline</button>
       <button class="btn" id="spin" title="Start or stop auto-rotate">▶</button>
     </div>
@@ -688,6 +691,7 @@
     <div class="antkey clmkey eezkey" id="eezKey"></div>
     <div class="antkey reckey" id="recKey"></div>
     <div class="antkey tlkey" id="tlKey"></div>
+    <div class="antkey icjkey" id="icjKey"></div>
     <div class="tlpop" id="tlPop" role="dialog" aria-label="What changed"></div>
     <div class="tlbar" id="tlBar" role="group" aria-label="Timeline">
       <button class="tlplay" id="tlPlay" aria-label="Play timeline" title="Play (or use ← → keys)">▶</button>
@@ -789,6 +793,8 @@
     <li><b>Groups of islands:</b> the Paracel, Spratly and Scarborough outlines enclose the island group or reef area; they are not maritime claims.</li>
   </ul>
   <p>Other active front lines, such as Sudan, Myanmar or the Sahel, are not drawn because they change too often; use the live trackers on those cards.</p>
+  <h4>Court cases layer</h4>
+  <p>An optional layer showing cases over land boundaries, islands, sea boundaries and territory decided or pending before the International Court of Justice (judgments and advisory opinions), the International Tribunal for the Law of the Sea and inter-state arbitral tribunals. Each case is coloured by what happened next: pending; decided and implemented; decided but not fully settled (for example a boundary never demarcated or a point left open); or rejected or ignored by a party. Cases are placed at a representative point, not drawn as lines. Case details come from the courts' own case pages and the UN Reports of International Arbitral Awards, linked on each card. Cases about access, rivers or resources without a boundary question are left out.</p>
   <h4>Sea zones layer</h4>
   <p>Shows the world's exclusive economic zones (EEZs), the sea a coastal state controls for fishing and resources out to 200 nautical miles, with <b>overlapping claims</b> (striped) and <b>joint regimes</b> (shared by treaty, teal) highlighted. China's nine-dash line is drawn for reference. In 2016 a tribunal under the UN Convention on the Law of the Sea (UNCLOS) found no legal basis for historic-rights claims beyond the maritime entitlements the Convention allows; it did not decide sovereignty over any island or settle every boundary in the sea. Data: Flanders Marine Institute (2023), Maritime Boundaries Geodatabase v12, CC BY 4.0, simplified for display. The legend counts mapped areas, not countries or disputes: a country with overseas islands has several zones, and one dispute can appear as more than one area. The zones are as Marine Regions records them, which is not a legal ruling, and simplification makes coastlines and small islands approximate.</p>
   <h4 id="clMethod">Country lookup</h4>
@@ -3532,9 +3538,9 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
         .on('mouseenter',(e,d)=>{tip.style.display='block';tip.textContent=recTip(d.name,d.info)}).on('mousemove',e=>{const b=main.getBoundingClientRect();tip.style.left=(e.clientX-b.left+12)+'px';tip.style.top=(e.clientY-b.top+12)+'px'}).on('mouseleave',()=>tip.style.display='none'); }
     else gRecDots.selectAll('circle').remove();
     if(eezOn){ eezPaths.attr('d',f=>offView(f)?null:path(LOD(G(f)))); nineDash.attr('d',path); }
-    { const defOn = !tlOn && !clmOn && !antOn && !recOn && !eezOn;
+    { const defOn = !tlOn && !clmOn && !antOn && !icjOn && !recOn && !eezOn;
       defPaths.style('display',d=>(defOn && d.entry!==selected && clVis(d.r) && !offView(d))?null:'none').attr('d',d=>(defOn && d.entry!==selected && clVis(d.r) && !offView(d))?path(LOD((useHi()&&d.geoHi)||d.geo)):null).classed('cldim',d=>!!clSet && !clSet.has(d.entry)); }
-    { const showC=s=>!tlOn && (clmOn || (!antOn && !recOn && s.c.entry===selected));
+    { const showC=s=>!tlOn && (clmOn || (!antOn && !icjOn && !recOn && s.c.entry===selected));
       const focusE = clmOn && selected && CLAIMS.some(c=>c.entry===selected) ? selected : null;
       [seaPaths,landBase,linePaths].forEach(sel=>sel.style('display',s=>showC(s)?null:'none').attr('d',s=>showC(s)?path(LOD((useHi()&&s.geoHi)||s.geo)):null)
         .classed('dim',s=>!!focusE && s.c.entry!==focusE).classed('focus',s=>!!focusE && s.c.entry===focusE));
@@ -3542,10 +3548,11 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
       if(focusE && focusE!==lastFocusE){ [seaPaths,landBase,landHatch,linePaths].forEach(sel=>sel.filter(s=>(s.sh||s).c.entry===focusE).raise()); }
       lastFocusE=focusE; }
     if(antOn) antPaths.attr('d',d=>path(d.geo)).classed('sel',d=>(d.grp||d.id)===antSel);
-    hlPaths.each(function(d){ const show=(!tlOn&&!antOn&&!eezOn&&!clmOn&&!(d.id===selected&&!recOn&&CLAIMS.some(c=>c.entry===d.id))&&clVis(d)&&!(recOn&&(recEntity?d.id!==recEntity:!RECOG[d.id]))); const s=d3.select(this); s.style('display',show?null:'none').classed('sel',d.id===selected).classed('cldim',!!clSet && !clSet.has(d.id)).classed('clhl',!!clSet && clSet.has(d.id)); if(show){ const g=regionGeo(d); s.attr('d',offViewG(g)?null:path(LOD(g))); } });
+    if(icjOn && typeof drawIcj==='function') drawIcj();
+    hlPaths.each(function(d){ const show=(!tlOn&&!antOn&&!icjOn&&!eezOn&&!clmOn&&!(d.id===selected&&!recOn&&CLAIMS.some(c=>c.entry===d.id))&&clVis(d)&&!(recOn&&(recEntity?d.id!==recEntity:!RECOG[d.id]))); const s=d3.select(this); s.style('display',show?null:'none').classed('sel',d.id===selected).classed('cldim',!!clSet && !clSet.has(d.id)).classed('clhl',!!clSet && clSet.has(d.id)); if(show){ const g=regionGeo(d); s.attr('d',offViewG(g)?null:path(LOD(g))); } });
     const center = mode==='globe' ? [-rotate[0],-rotate[1]] : null;
     const pts=[];
-    const recHide = d => antOn || eezOn || (clmOn && !CLAIMS.some(c=>c.entry===d.id)) || (recOn && (recEntity ? d.id!==recEntity : !RECOG[d.id]));
+    const recHide = d => antOn || icjOn || eezOn || (clmOn && !CLAIMS.some(c=>c.entry===d.id)) || (recOn && (recEntity ? d.id!==recEntity : !RECOG[d.id]));
     REGIONS.forEach(d=>{
       if(!clVis(d) || recHide(d)) return;
       if(center && d3.geoDistance([d.lon,d.lat],center) > Math.PI/2 - .05) return;
@@ -3961,6 +3968,7 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
   function setRec(on){
     recOn=on; recBtn.classList.toggle('on',on); recBtn.setAttribute('aria-pressed',on);
     if(on && antOn) setAnt(false);
+    if(on && icjOn) setIcj(false);
     if(on && tlOn) setTl(false);
     if(on && clmOn) setClm(false);
     if(on && eezOn) setEez(false);
@@ -4021,6 +4029,7 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
     antOn=on; antBtn.classList.toggle('on',on); antBtn.setAttribute('aria-pressed',on);
     if(on && recOn) setRec(false);
     if(on && tlOn) setTl(false);
+    if(on && icjOn) setIcj(false);
     if(on && typeof clmOn!=='undefined' && clmOn) setClm(false);
     if(on && typeof eezOn!=='undefined' && eezOn) setEez(false);
     if(on && selected) select(null);
@@ -4037,6 +4046,203 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
     }
   }
   antBtn.onclick=()=>setAnt(!antOn);
+const COURTS = [
+// ---- Pending
+{id:'icj-guyana-venezuela', name:'Guyana v. Venezuela', full:'Arbitral Award of 3 October 1899 (Guyana v. Venezuela)', court:'ICJ', kind:'Land boundary', filed:2018, decided:null, status:'pending', lon:-59.6, lat:6.6, entry:'essequibo',
+ finding:'Guyana asks the Court to confirm that the 1899 award fixed the boundary and that Essequibo is Guyanese. The Court ruled in 2020 that it has jurisdiction. Hearings on the merits were held in May 2026.',
+ after:'Judgment awaited. Venezuela says it will not accept the Court\'s ruling.', links:[['ICJ case page','https://www.icj-cij.org/case/171']]},
+{id:'icj-guatemala-belize', name:'Guatemala / Belize', full:'Guatemala\'s Territorial, Insular and Maritime Claim (Guatemala/Belize)', court:'ICJ', kind:'Land, islands and sea', filed:2019, decided:null, status:'pending', lon:-88.75, lat:16.95, entry:'belize-guatemala',
+ finding:'Guatemala claims more than half of Belize\'s land, all its cayes and its sea areas, citing an alleged breach of the 1859 boundary treaty. Both countries referred the claim to the Court after referendums.',
+ after:'Oral hearings are set for 22 to 26 February 2027, according to Belize\'s prime minister.', links:[['ICJ case page','https://www.icj-cij.org/case/177']]},
+{id:'icj-sapodilla', name:'Belize v. Honduras', full:'Sovereignty over the Sapodilla Cayes/Cayos Zapotillos (Belize v. Honduras: Guatemala intervening)', court:'ICJ', kind:'Islands', filed:2022, decided:null, status:'pending', lon:-88.27, lat:16.12, entry:'sapodilla',
+ finding:'Belize asks the Court to confirm its sovereignty over the Sapodilla Cayes, which Honduras claims. In March 2026 the Court allowed Guatemala, which also claims the cayes, to intervene as a non-party.',
+ after:'Pending; written statements were due in 2026.', links:[['ICJ case page','https://www.icj-cij.org/case/185']]},
+// ---- Rejected or ignored
+{id:'icj-nic-col-2012', name:'Nicaragua v. Colombia (2012)', full:'Territorial and Maritime Dispute (Nicaragua v. Colombia)', court:'ICJ', kind:'Islands and sea', filed:2001, decided:2012, status:'rejected', lon:-81.7, lat:12.6, entry:'san-andres-waters',
+ finding:'All the disputed islands, including San Andrés, Providencia, Serranilla and Bajo Nuevo, belong to Colombia, but the Court drew a new sea boundary that gave Nicaragua a large area of the western Caribbean east of the 82nd meridian.',
+ after:'Colombia rejected the ruling as inapplicable and withdrew from the Pact of Bogotá, the treaty that gave the Court jurisdiction.', links:[['ICJ case page','https://www.icj-cij.org/case/124']]},
+{id:'icj-somalia-kenya', name:'Somalia v. Kenya', full:'Maritime Delimitation in the Indian Ocean (Somalia v. Kenya)', court:'ICJ', kind:'Sea boundary', filed:2014, decided:2021, status:'rejected', lon:42.6, lat:-2.6,
+ finding:'The Court drew a boundary close to the equidistance line Somalia asked for, rejecting Kenya\'s claim that the boundary follows a line of latitude.',
+ after:'Kenya withdrew from the proceedings before the hearings and rejected the judgment.', links:[['ICJ case page','https://www.icj-cij.org/case/161']]},
+{id:'pca-south-china-sea', name:'Philippines v. China', full:'The South China Sea Arbitration (Philippines v. China)', court:'Arbitration', kind:'Sea and features', filed:2013, decided:2016, status:'rejected', lon:115.0, lat:11.2, entry:'spratly',
+ finding:'A tribunal under the UN Convention on the Law of the Sea found no legal basis for China\'s claim to historic rights inside the nine-dash line, and that none of the Spratly features can generate a 200-mile zone.',
+ after:'China refused to take part and calls the award null and void. It keeps building and patrolling in the area.', links:[['PCA case page','https://pca-cpa.org/en/cases/7/']]},
+{id:'pca-croatia-slovenia', name:'Croatia / Slovenia', full:'Arbitration between the Republic of Croatia and the Republic of Slovenia', court:'Arbitration', kind:'Land and sea boundary', filed:2012, decided:2017, status:'rejected', lon:13.6, lat:45.52, entry:'piran',
+ finding:'The tribunal fixed the whole land boundary and gave Slovenia most of the Bay of Piran, plus a "junction" corridor to the high seas.',
+ after:'Croatia quit the arbitration in 2015 after a Slovenian arbitrator was caught discussing the case with his government, and does not consider itself bound. Slovenia has implemented the award on its side.', links:[['PCA case page','https://pca-cpa.org/en/cases/3'],['Government of Slovenia: the arbitration','https://www.gov.si/en/registries/projects/arbitraza/']]},
+{id:'icj-ao-western-sahara', name:'Western Sahara (advisory)', full:'Western Sahara, Advisory Opinion', court:'ICJ advisory', kind:'Self-determination', filed:1974, decided:1975, status:'rejected', lon:-12.9, lat:24.3, entry:'western-sahara',
+ finding:'The Court found legal ties between the territory and both Morocco and Mauritania, but no tie of territorial sovereignty that would override the Sahrawi people\'s right to self-determination.',
+ after:'Morocco organised the Green March into the territory weeks later. The referendum promised in 1991 has never been held.', links:[['ICJ case page','https://www.icj-cij.org/case/61']]},
+{id:'icj-ao-wall', name:'The Wall (advisory)', full:'Legal Consequences of the Construction of a Wall in the Occupied Palestinian Territory', court:'ICJ advisory', kind:'Occupation', filed:2003, decided:2004, status:'rejected', lon:35.15, lat:31.85, entry:'palestine',
+ finding:'The barrier Israel was building inside the West Bank and around East Jerusalem is contrary to international law; Israel should stop construction and dismantle the parts inside occupied territory.',
+ after:'Israel rejected the opinion and completed most of the barrier.', links:[['ICJ case page','https://www.icj-cij.org/case/131']]},
+{id:'icj-ao-opt', name:'Occupied Palestinian Territory (advisory)', full:'Legal Consequences arising from the Policies and Practices of Israel in the Occupied Palestinian Territory, including East Jerusalem', court:'ICJ advisory', kind:'Occupation', filed:2023, decided:2024, status:'rejected', lon:35.45, lat:32.3, entry:'east-jerusalem',
+ finding:'Israel\'s continued presence in the occupied Palestinian territory is unlawful and should end as rapidly as possible; settlement activity should stop.',
+ after:'Israel rejected the opinion.', links:[['ICJ case page','https://www.icj-cij.org/case/186']]},
+// ---- Decided, not fully implemented
+{id:'icj-ao-chagos', name:'Chagos (advisory)', full:'Legal Consequences of the Separation of the Chagos Archipelago from Mauritius in 1965', court:'ICJ advisory', kind:'Decolonisation', filed:2017, decided:2019, status:'partial', lon:72.4, lat:-7.3, entry:'chagos',
+ finding:'Decolonisation of Mauritius was not lawfully completed, and the UK should end its administration of the Chagos Archipelago as rapidly as possible.',
+ after:'The UK and Mauritius signed a treaty in May 2025 transferring sovereignty, with a 99-year lease of Diego Garcia. It has not entered into force, and UK ratification stalled in 2026.', links:[['ICJ case page','https://www.icj-cij.org/case/169']]},
+{id:'icj-ao-kosovo', name:'Kosovo (advisory)', full:'Accordance with international law of the unilateral declaration of independence in respect of Kosovo', court:'ICJ advisory', kind:'Independence', filed:2008, decided:2010, status:'partial', lon:20.9, lat:42.6, entry:'kosovo',
+ finding:'Kosovo\'s 2008 declaration of independence did not violate international law. The Court did not rule on whether Kosovo is a state.',
+ after:'Serbia still rejects Kosovo\'s independence; recognition remains split.', links:[['ICJ case page','https://www.icj-cij.org/case/141']]},
+{id:'eebc-badme', name:'Eritrea–Ethiopia Boundary Commission', full:'Eritrea-Ethiopia Boundary Commission, Decision regarding delimitation of the border', court:'Arbitration', kind:'Land boundary', filed:2000, decided:2002, status:'partial', lon:37.6, lat:14.9, entry:'badme',
+ finding:'The commission drew the whole border and placed Badme, the flashpoint of the 1998–2000 war, on the Eritrean side.',
+ after:'Ethiopia refused to let the line be marked on the ground. It accepted the ruling in 2018, but the border has still not been demarcated and Badme remains under Ethiopian and Tigrayan control.', links:[['PCA case page','https://pca-cpa.org/en/cases/99/']]},
+{id:'pca-abyei', name:'Abyei', full:'Abyei Arbitration (Government of Sudan / SPLM/A)', court:'Arbitration', kind:'Land boundary', filed:2008, decided:2009, status:'partial', lon:28.4, lat:9.55, entry:'abyei',
+ finding:'The tribunal redrew the boundaries of the Abyei Area, shrinking it from the experts\' version and leaving the Heglig oil fields outside it.',
+ after:'Both sides said they accepted it, but the referendum on whether Abyei joins Sudan or South Sudan has never been held.', links:[['UN Reports of International Arbitral Awards: Sudan','https://legal.un.org/riaa/states/sudan.shtml']]},
+{id:'icj-preah-vihear', name:'Temple of Preah Vihear', full:'Temple of Preah Vihear (Cambodia v. Thailand); Request for Interpretation (2013)', court:'ICJ', kind:'Land', filed:1959, decided:1962, status:'partial', lon:104.68, lat:14.39, entry:'thai-cambodia',
+ finding:'The temple belongs to Cambodia. In 2013 the Court clarified that the whole promontory of Preah Vihear is Cambodian.',
+ after:'Thailand withdrew from the temple in 1962, but the land around it and other temple sites remain disputed, with deadly clashes in 2008–11 and 2025.', links:[['ICJ case page','https://www.icj-cij.org/case/45'],['ICJ: 2013 interpretation','https://www.icj-cij.org/case/151']]},
+{id:'icj-elsal-hon', name:'El Salvador / Honduras', full:'Land, Island and Maritime Frontier Dispute (El Salvador/Honduras: Nicaragua intervening)', court:'ICJ', kind:'Land, islands and sea', filed:1986, decided:1992, status:'partial', lon:-87.8, lat:13.45, entry:'conejo',
+ finding:'The Court divided six disputed land pockets, gave El Salvador the islands of Meanguera and Meanguerita and Honduras El Tigre, and ruled on the Gulf of Fonseca.',
+ after:'El Salvador\'s request for revision failed in 2003. The land line was demarcated in 2006, but the two still dispute Conejo islet, which the judgment did not mention.', links:[['ICJ case page','https://www.icj-cij.org/case/75']]},
+{id:'icj-peru-chile', name:'Peru v. Chile', full:'Maritime Dispute (Peru v. Chile)', court:'ICJ', kind:'Sea boundary', filed:2008, decided:2014, status:'partial', lon:-70.5, lat:-18.5, entry:'triangulo-terrestre',
+ finding:'The sea boundary follows the parallel of latitude for 80 nautical miles, then an equidistance line, giving Peru a large area of sea.',
+ after:'Both implemented the sea boundary, but where it starts on the coast is still disputed: the 3.7-hectare "land triangle".', links:[['ICJ case page','https://www.icj-cij.org/case/137']]},
+{id:'icj-gulf-maine', name:'Gulf of Maine', full:'Delimitation of the Maritime Boundary in the Gulf of Maine Area (Canada/United States)', court:'ICJ', kind:'Sea boundary', filed:1981, decided:1984, status:'partial', lon:-67.4, lat:42.6, entry:'machias-seal',
+ finding:'A chamber of the Court drew the boundary across the Gulf of Maine and the Georges Bank fishing grounds.',
+ after:'The line was accepted, but it starts offshore: the waters around Machias Seal Island, claimed by both, were left out.', links:[['ICJ case page','https://www.icj-cij.org/case/67']]},
+{id:'icj-aegean', name:'Aegean Sea', full:'Aegean Sea Continental Shelf (Greece v. Turkey)', court:'ICJ', kind:'Sea', filed:1976, decided:1978, status:'partial', lon:25.6, lat:38.6,
+ finding:'The Court found it had no jurisdiction, so it never ruled on the seabed.',
+ after:'Greece and Turkey still dispute the continental shelf, airspace and some islets in the Aegean.', links:[['ICJ case page','https://www.icj-cij.org/case/62']]},
+{id:'icj-gabon-eqg', name:'Gabon / Equatorial Guinea', full:'Land and Maritime Delimitation and Sovereignty over Islands (Gabon/Equatorial Guinea)', court:'ICJ', kind:'Land, islands and sea', filed:2021, decided:2025, status:'partial', lon:9.35, lat:0.95, entry:'mbanie',
+ finding:'The 1974 Bata Convention invoked by Gabon is not binding. Equatorial Guinea holds Spain\'s title to the islands of Mbanié, Cocotiers and Conga, which Gabon has occupied since 1972. The Court did not itself draw the boundary.',
+ after:'The two countries must now settle the boundary on the basis of the 1900 Paris convention.', links:[['ICJ case page','https://www.icj-cij.org/case/179']]},
+// ---- Implemented
+{id:'icj-cameroon-nigeria', name:'Cameroon v. Nigeria', full:'Land and Maritime Boundary between Cameroon and Nigeria (Equatorial Guinea intervening)', court:'ICJ', kind:'Land and sea', filed:1994, decided:2002, status:'done', lon:8.6, lat:4.6, entry:'bakassi',
+ finding:'The Bakassi Peninsula and villages around Lake Chad belong to Cameroon.',
+ after:'Nigeria handed over Bakassi under the 2006 Greentree Agreement, completing the transfer in 2008.', links:[['ICJ case page','https://www.icj-cij.org/case/94']]},
+{id:'icj-libya-chad', name:'Libya / Chad', full:'Territorial Dispute (Libyan Arab Jamahiriya/Chad)', court:'ICJ', kind:'Land', filed:1990, decided:1994, status:'done', lon:18.0, lat:22.6,
+ finding:'The Aouzou Strip, occupied by Libya since 1973, belongs to Chad under a 1955 treaty.',
+ after:'Libya withdrew its troops by the end of May 1994, under UN observation.', links:[['ICJ case page','https://www.icj-cij.org/case/83']]},
+{id:'icj-pedra-branca', name:'Malaysia / Singapore', full:'Sovereignty over Pedra Branca/Pulau Batu Puteh, Middle Rocks and South Ledge', court:'ICJ', kind:'Islands', filed:2003, decided:2008, status:'done', lon:104.41, lat:1.33, entry:'pedra-branca',
+ finding:'Pedra Branca belongs to Singapore and Middle Rocks to Malaysia; South Ledge goes to whichever state owns the surrounding waters.',
+ after:'Malaysia asked for revision and interpretation in 2017 but dropped both requests in 2018.', links:[['ICJ case page','https://www.icj-cij.org/case/130']]},
+{id:'icj-qatar-bahrain', name:'Qatar v. Bahrain', full:'Maritime Delimitation and Territorial Questions between Qatar and Bahrain', court:'ICJ', kind:'Islands and sea', filed:1991, decided:2001, status:'done', lon:50.75, lat:25.6,
+ finding:'The Hawar Islands belong to Bahrain; Zubarah and Janan island to Qatar. The Court drew a single sea boundary.',
+ after:'Both governments accepted the ruling.', links:[['ICJ case page','https://www.icj-cij.org/case/87']]},
+{id:'icj-sipadan', name:'Indonesia / Malaysia', full:'Sovereignty over Pulau Ligitan and Pulau Sipadan', court:'ICJ', kind:'Islands', filed:1998, decided:2002, status:'done', lon:118.63, lat:4.11,
+ finding:'Both islands belong to Malaysia, based on British and Malaysian administration.',
+ after:'Accepted by both.', links:[['ICJ case page','https://www.icj-cij.org/case/102']]},
+{id:'icj-botswana-namibia', name:'Botswana / Namibia', full:'Kasikili/Sedudu Island (Botswana/Namibia)', court:'ICJ', kind:'Island in a river', filed:1996, decided:1999, status:'done', lon:25.1, lat:-17.8,
+ finding:'The boundary follows the northern channel of the Chobe River, so the island belongs to Botswana; both states\' boats may use both channels.',
+ after:'Accepted by both.', links:[['ICJ case page','https://www.icj-cij.org/case/98']]},
+{id:'icj-benin-niger', name:'Benin / Niger', full:'Frontier Dispute (Benin/Niger)', court:'ICJ', kind:'River boundary and islands', filed:2002, decided:2005, status:'done', lon:3.5, lat:11.75,
+ finding:'A chamber of the Court fixed the boundary along the Niger and Mekrou rivers; most islands, including Lété, went to Niger.',
+ after:'Accepted by both.', links:[['ICJ case page','https://www.icj-cij.org/case/125']]},
+{id:'icj-burkina-niger', name:'Burkina Faso / Niger', full:'Frontier Dispute (Burkina Faso/Niger)', court:'ICJ', kind:'Land boundary', filed:2010, decided:2013, status:'done', lon:0.9, lat:13.7,
+ finding:'The Court fixed the course of the border between two sectors the countries had already agreed.',
+ after:'Villages changed hands under a joint commission.', links:[['ICJ case page','https://www.icj-cij.org/case/149']]},
+{id:'icj-burkina-mali', name:'Burkina Faso / Mali', full:'Frontier Dispute (Burkina Faso/Republic of Mali)', court:'ICJ', kind:'Land boundary', filed:1983, decided:1986, status:'done', lon:-0.6, lat:14.85,
+ finding:'A chamber split the Agacher strip, over which the two fought brief wars in 1974 and 1985, roughly in half.',
+ after:'Both accepted the ruling.', links:[['ICJ case page','https://www.icj-cij.org/case/69']]},
+{id:'icj-costa-nica', name:'Costa Rica v. Nicaragua', full:'Certain Activities Carried Out by Nicaragua in the Border Area (2015); Maritime Delimitation and Land Boundary in the Northern Part of Isla Portillos (2018)', court:'ICJ', kind:'Land and sea', filed:2010, decided:2018, status:'done', lon:-83.72, lat:10.93,
+ finding:'The disputed wetland at the mouth of the San Juan river is Costa Rican; in 2018 the Court drew both sea boundaries and ordered Nicaragua to remove a military camp on the beach.',
+ after:'Nicaragua removed the camp and paid the compensation the Court set.', links:[['ICJ case page (2015)','https://www.icj-cij.org/case/150'],['ICJ case page (2018)','https://www.icj-cij.org/case/157']]},
+{id:'icj-nic-hon', name:'Nicaragua v. Honduras', full:'Territorial and Maritime Dispute between Nicaragua and Honduras in the Caribbean Sea', court:'ICJ', kind:'Islands and sea', filed:1999, decided:2007, status:'done', lon:-82.6, lat:15.5,
+ finding:'Four cays north of the 15th parallel belong to Honduras; the Court drew a bisector sea boundary.',
+ after:'Accepted by both.', links:[['ICJ case page','https://www.icj-cij.org/case/120']]},
+{id:'icj-nic-col-2023', name:'Nicaragua v. Colombia (2023)', full:'Question of the Delimitation of the Continental Shelf between Nicaragua and Colombia beyond 200 nautical miles', court:'ICJ', kind:'Seabed', filed:2013, decided:2023, status:'done', lon:-79.9, lat:13.9, entry:'san-andres-waters',
+ finding:'Nicaragua cannot claim seabed beyond 200 nautical miles that lies within 200 miles of Colombia\'s islands.',
+ after:'A win for Colombia; nothing changed on the water.', links:[['ICJ case page','https://www.icj-cij.org/case/154']]},
+{id:'icj-romania-ukraine', name:'Romania v. Ukraine', full:'Maritime Delimitation in the Black Sea (Romania v. Ukraine)', court:'ICJ', kind:'Sea boundary', filed:2004, decided:2009, status:'done', lon:30.4, lat:44.9,
+ finding:'Ukraine\'s Snake Island gets only a 12-mile territorial sea; the boundary gave Romania most of the disputed area.',
+ after:'Accepted by both.', links:[['ICJ case page','https://www.icj-cij.org/case/132']]},
+{id:'icj-greenland-janmayen', name:'Greenland / Jan Mayen', full:'Maritime Delimitation in the Area between Greenland and Jan Mayen (Denmark v. Norway)', court:'ICJ', kind:'Sea boundary', filed:1988, decided:1993, status:'done', lon:-9.0, lat:71.6,
+ finding:'The Court split the area between the Norwegian island and Greenland, adjusting the median line towards Jan Mayen.',
+ after:'Accepted; a fisheries agreement followed.', links:[['ICJ case page','https://www.icj-cij.org/case/78']]},
+{id:'icj-libya-malta', name:'Libya / Malta', full:'Continental Shelf (Libyan Arab Jamahiriya/Malta)', court:'ICJ', kind:'Seabed', filed:1982, decided:1985, status:'done', lon:14.6, lat:34.6,
+ finding:'The Court shifted the median line north towards Malta because of Libya\'s much longer coast.', after:'Accepted by both.', links:[['ICJ case page','https://www.icj-cij.org/case/68']]},
+{id:'icj-tunisia-libya', name:'Tunisia / Libya', full:'Continental Shelf (Tunisia/Libyan Arab Jamahiriya)', court:'ICJ', kind:'Seabed', filed:1978, decided:1982, status:'done', lon:12.0, lat:33.9,
+ finding:'The Court set the principles for dividing the seabed; a 1985 request for revision failed.', after:'A treaty based on the ruling followed in 1988.', links:[['ICJ case page','https://www.icj-cij.org/case/63']]},
+{id:'icj-north-sea', name:'North Sea Continental Shelf', full:'North Sea Continental Shelf (Germany/Denmark; Germany/Netherlands)', court:'ICJ', kind:'Seabed', filed:1967, decided:1969, status:'done', lon:6.3, lat:55.3,
+ finding:'Equidistance is not a mandatory rule; the seabed should be divided by agreement on equitable principles.', after:'Germany, Denmark and the Netherlands signed boundary treaties in 1971.', links:[['ICJ case page','https://www.icj-cij.org/case/51']]},
+{id:'icj-hon-nic-1960', name:'Honduras v. Nicaragua (1960)', full:'Arbitral Award Made by the King of Spain on 23 December 1906 (Honduras v. Nicaragua)', court:'ICJ', kind:'Land boundary', filed:1958, decided:1960, status:'done', lon:-84.9, lat:14.7,
+ finding:'The 1906 award by the King of Spain, which placed the border on the Coco River, is valid and binding.', after:'Nicaragua complied; a commission marked the border in the early 1960s.', links:[['ICJ case page','https://www.icj-cij.org/case/39']]},
+{id:'icj-baarle', name:'Belgium / Netherlands', full:'Sovereignty over Certain Frontier Land (Belgium/Netherlands)', court:'ICJ', kind:'Land', filed:1957, decided:1959, status:'done', lon:4.93, lat:51.44,
+ finding:'Two disputed plots near the Baarle enclaves belong to Belgium.', after:'Accepted by both.', links:[['ICJ case page','https://www.icj-cij.org/case/38']]},
+{id:'icj-minquiers', name:'Minquiers and Ecrehos', full:'Minquiers and Ecrehos (France/United Kingdom)', court:'ICJ', kind:'Islands', filed:1951, decided:1953, status:'done', lon:-2.1, lat:48.97,
+ finding:'Both groups of islets off Jersey belong to the United Kingdom.', after:'Accepted by both.', links:[['ICJ case page','https://www.icj-cij.org/case/17']]},
+{id:'itlos-bangladesh-myanmar', name:'Bangladesh / Myanmar', full:'Delimitation of the Maritime Boundary in the Bay of Bengal (Bangladesh/Myanmar)', court:'ITLOS', kind:'Sea boundary', filed:2009, decided:2012, status:'done', lon:91.6, lat:19.2,
+ finding:'The first tribunal ruling on seabed beyond 200 nautical miles; it gave Bangladesh access to the outer continental shelf.', after:'Accepted by both.', links:[['ITLOS case page','https://www.itlos.org/en/main/cases/list-of-cases/case-no-16/']]},
+{id:'pca-bangladesh-india', name:'Bangladesh v. India', full:'Bay of Bengal Maritime Boundary Arbitration (Bangladesh v. India)', court:'Arbitration', kind:'Sea boundary', filed:2009, decided:2014, status:'done', lon:89.0, lat:20.3,
+ finding:'The tribunal fixed the land boundary terminus from the 1947 Radcliffe award and drew the sea boundary, giving Bangladesh most of the disputed area.', after:'India accepted the award.', links:[['PCA case page','https://pca-cpa.org/cn/cases/18']]},
+{id:'itlos-ghana-civ', name:'Ghana / Côte d\'Ivoire', full:'Delimitation of the Maritime Boundary in the Atlantic Ocean (Ghana/Côte d\'Ivoire)', court:'ITLOS', kind:'Sea boundary', filed:2014, decided:2017, status:'done', lon:-3.1, lat:4.3,
+ finding:'A special chamber drew an equidistance line, leaving Ghana\'s oil fields on its side; Ghana had not violated Côte d\'Ivoire\'s rights.', after:'Accepted by both.', links:[['ITLOS case page','https://www.itlos.org/en/main/cases/list-of-cases/case-no-23/']]},
+{id:'itlos-mauritius-maldives', name:'Mauritius / Maldives', full:'Delimitation of the Maritime Boundary in the Indian Ocean (Mauritius/Maldives)', court:'ITLOS', kind:'Sea boundary', filed:2019, decided:2023, status:'done', lon:72.6, lat:-4.0, entry:'chagos',
+ finding:'A special chamber drew the boundary between the Maldives and the Chagos Archipelago, treating Mauritius as the coastal state in line with the 2019 Chagos opinion.', after:'Accepted by both.', links:[['ITLOS judgment (PDF)','https://www.itlos.org/fileadmin/itlos/documents/cases/28/Merits_Judgment/C28_Judgment_20230428.pdf']]},
+{id:'pca-guyana-suriname', name:'Guyana / Suriname', full:'Delimitation of the Maritime Boundary between Guyana and Suriname', court:'Arbitration', kind:'Sea boundary', filed:2004, decided:2007, status:'done', lon:-56.3, lat:7.4,
+ finding:'The tribunal drew the sea boundary and found that Suriname\'s navy acted unlawfully in 2000 when it expelled a rig drilling for a Canadian company.', after:'Accepted; the land dispute over the New River Triangle was not part of the case.', links:[['UN Reports of International Arbitral Awards: Guyana','https://legal.un.org/riaa/states/guyana.shtml']]},
+{id:'pca-eritrea-yemen', name:'Eritrea / Yemen', full:'Eritrea/Yemen arbitration (Territorial Sovereignty, 1998; Maritime Delimitation, 1999)', court:'Arbitration', kind:'Islands and sea', filed:1996, decided:1999, status:'done', lon:42.75, lat:13.85,
+ finding:'Most of the Hanish and Zuqar islands, over which the two fought in 1995, belong to Yemen; Eritrean fishermen keep traditional fishing rights.', after:'Yemen took over the islands and both accepted the awards.', links:[['UN Reports of International Arbitral Awards: Eritrea','https://legal.un.org/riaa/states/eritrea.shtml']]},
+{id:'arb-beagle', name:'Beagle Channel', full:'Dispute between Argentina and Chile concerning the Beagle Channel', court:'Arbitration', kind:'Islands', filed:1971, decided:1977, status:'done', lon:-67.2, lat:-55.2,
+ finding:'The islands of Picton, Lennox and Nueva belong to Chile.', after:'Argentina rejected the award in 1978 and the two nearly went to war. Papal mediation produced the 1984 Treaty of Peace and Friendship, which kept the islands Chilean.', links:[['UN Reports of International Arbitral Awards: Argentina','https://legal.un.org/riaa/states/argentina.shtml']]},
+{id:'arb-laguna', name:'Laguna del Desierto', full:'Dispute concerning the course of the frontier between Boundary Post 62 and Mount Fitzroy (Argentina/Chile)', court:'Arbitration', kind:'Land boundary', filed:1991, decided:1994, status:'done', lon:-72.9, lat:-49.0, entry:'laguna-del-desierto',
+ finding:'A Latin American tribunal placed almost all of the disputed area on the Argentine side.', after:'Chile\'s request for reconsideration was rejected in 1995 and it accepted the result.', links:[['UN Reports of International Arbitral Awards: Argentina','https://legal.un.org/riaa/states/argentina.shtml']]},
+];
+
+  var icjOn=false;
+  const ICJ_ST={pending:{c:'#f2b544',t:'Pending'},rejected:{c:'#ff6b6b',t:'Rejected or ignored by a party'},partial:{c:'#b49cff',t:'Decided, not fully settled'},done:{c:'#4fd1c5',t:'Decided and implemented'}};
+  const ICJ_CODE={'ICJ':'ICJ','ICJ advisory':'AO','Arbitration':'ARB','ITLOS':'ITLOS'};
+  const ICJ_COURT={'ICJ':'International Court of Justice','ICJ advisory':'International Court of Justice (advisory opinion)','Arbitration':'International arbitral tribunal','ITLOS':'International Tribunal for the Law of the Sea'};
+  const icjOff=new Set(); let icjSel=null;
+  const gIcj=svg.append('g').style('display','none');
+  const icjG=gIcj.selectAll('g').data(COURTS.slice().sort((a,b)=>({done:0,partial:1,rejected:2,pending:3})[a.status]-({done:0,partial:1,rejected:2,pending:3})[b.status])).join('g').attr('class','icjb')
+    .on('click',(e,d)=>{ e.stopPropagation(); showCourt(d.id); })
+    .on('mouseenter',(e,d)=>{tip.style.display='block';tip.textContent=`${d.name} · ${ICJ_CODE[d.court]} ${d.decided||'pending'}`})
+    .on('mousemove',e=>{const b=main.getBoundingClientRect();tip.style.left=(e.clientX-b.left+12)+'px';tip.style.top=(e.clientY-b.top+12)+'px'})
+    .on('mouseleave',()=>tip.style.display='none');
+  icjG.each(function(d){ const g=d3.select(this), c=ICJ_ST[d.status].c, code=ICJ_CODE[d.court], w=code.length*6.4+10;
+    g.append('circle').attr('r',5.5).attr('fill',c).attr('class','dot');
+    const b=g.append('g').attr('class','bdg'); b.append('rect').attr('x',-w/2).attr('y',-8.5).attr('width',w).attr('height',17).attr('rx',code==='AO'?8.5:4).attr('fill',c);
+    b.append('text').attr('text-anchor','middle').attr('y',3.4).text(code); });
+  function drawIcj(){
+    const big=zoomK>=2.2, center=mode==='globe'?[-rotate[0],-rotate[1]]:null;
+    icjG.each(function(d){ const g=d3.select(this);
+      if(icjOff.has(d.status) || (center && d3.geoDistance([d.lon,d.lat],center)>Math.PI/2-.03)){ g.style('display','none'); return; }
+      const p=proj([d.lon,d.lat]); if(!p){ g.style('display','none'); return; }
+      g.style('display',null).attr('transform',`translate(${p[0]},${p[1]})`).classed('sel',d.id===icjSel);
+      g.select('.dot').style('display',big?'none':null); g.select('.bdg').style('display',big?null:'none'); });
+    if(icjSel) icjG.filter(d=>d.id===icjSel).raise();
+  }
+  const icjKey=document.getElementById('icjKey'), icjBtn=document.getElementById('icjBtn');
+  function renderIcjKey(){
+    const n=k=>COURTS.filter(c=>c.status===k).length;
+    icjKey.innerHTML=`<div class="lt">Borders in court · ${COURTS.length} cases</div>`+
+      ['pending','rejected','partial','done'].map(k=>`<button class="ir${icjOff.has(k)?' off':''}" data-k="${k}"><span class="sw" style="background:${ICJ_ST[k].c}"></span>${ICJ_ST[k].t}<b>${n(k)}</b></button>`).join('')+
+      `<p><b style="color:var(--text)">ICJ</b> judgment · <b style="color:var(--text)">AO</b> ICJ advisory opinion · <b style="color:var(--text)">ARB</b> arbitration · <b style="color:var(--text)">ITLOS</b> law of the sea tribunal. Zoom in for labels; click a case for the ruling and what happened next.</p><p style="font-size:11px">Land, island and sea boundary cases and advisory opinions on territory. Click a status to hide it.</p>`;
+  }
+  icjKey.addEventListener('click',e=>{ const b=e.target.closest('.ir'); if(!b) return; const k=b.dataset.k; icjOff.has(k)?icjOff.delete(k):icjOff.add(k); renderIcjKey(); draw(); });
+  function setIcj(on){
+    icjOn=on; icjBtn.classList.toggle('on',on); icjBtn.setAttribute('aria-pressed',on);
+    if(on){ if(recOn) setRec(false); if(tlOn) setTl(false); if(antOn) setAnt(false); if(typeof clmOn!=='undefined' && clmOn) setClm(false); if(typeof eezOn!=='undefined' && eezOn) setEez(false); if(selected) select(null); renderIcjKey(); }
+    document.body.classList.toggle('icjmode',on);
+    if(typeof syncClmKey==='function') setTimeout(syncClmKey);
+    gIcj.style('display',on?null:'none'); icjKey.classList.toggle('show',on);
+    if(!on){ icjSel=null; if(card.dataset.kind==='icj'){ card.classList.remove('show'); card.dataset.kind=''; } }
+    size(); draw();
+  }
+  icjBtn.onclick=()=>setIcj(!icjOn);
+  function showCourt(id){
+    const c=COURTS.find(x=>x.id===id); if(!c) return;
+    icjSel=id; draw();
+    const st=ICJ_ST[c.status], ent=c.entry && REGIONS.find(r=>r.id===c.entry);
+    card.style.setProperty('--c',st.c); card.dataset.kind='icj';
+    const facts=[['Court',ICJ_COURT[c.court]],['Type',c.kind],['Brought',String(c.filed)],['Decided',c.decided?String(c.decided):'Not yet'],['Status',st.t]];
+    card.innerHTML=`<button class="close" aria-label="Close panel">×</button>
+      <div class="tag" style="color:${st.c}">${c.court==='ICJ advisory'?'Advisory opinion':'Court case'}</div>
+      <h2>${esc(c.name)}</h2><div class="aka">${esc(c.full)}</div>
+      <dl>${facts.map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <p class="ctx"><b>${c.decided?'Ruling':'The case'}.</b> ${esc(c.finding)}</p>
+      <p class="ctx"><b>${c.decided?'Since then':'Next'}.</b> ${esc(c.after)}</p>
+      ${ent?`<p class="ctx"><a href="#" class="icjent">Open the ${esc(ent.name)} entry →</a></p>`:''}
+      <div class="src"><span class="sl">Sources</span>${c.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>`;
+    card.classList.add('show'); card.scrollTop=0;
+    card.querySelector('.close').onclick=()=>{ card.classList.remove('show'); card.dataset.kind=''; icjSel=null; draw(); };
+    const a=card.querySelector('.icjent'); if(a) a.onclick=e=>{ e.preventDefault(); setIcj(false); select(c.entry,true); };
+  }
   // ---- Competing claims layer (data from claims.js)
   const CLAIMS = CLAIM_LIST.map(c=>Object.assign({}, c, { name: (REGIONS.find(r=>r.id===c.entry)||{}).name || c.entry }));
   if(window.__geoHooks) window.__geoHooks.CLAIMS=CLAIMS;
@@ -4136,7 +4342,7 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
   }
   function setClm(on){
     clmOn=on; clmBtn.classList.toggle('on',on); clmBtn.setAttribute('aria-pressed',on);
-    if(on){ if(tlOn) setTl(false); if(recOn) setRec(false); if(antOn) setAnt(false); if(eezOn) setEez(false); if(selected) select(null); }
+    if(on){ if(tlOn) setTl(false); if(recOn) setRec(false); if(antOn) setAnt(false); if(icjOn) setIcj(false); if(eezOn) setEez(false); if(selected) select(null); }
     document.body.classList.toggle('clmmode',on);
     draw(); syncClmKey();
   }
@@ -4214,7 +4420,7 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
   function setEez(on){
     if(on) initEez();
     eezOn=on; eezBtn.classList.toggle('on',on); eezBtn.setAttribute('aria-pressed',on);
-    if(on){ if(tlOn) setTl(false); if(recOn) setRec(false); if(antOn) setAnt(false); if(clmOn) setClm(false); if(selected) select(null); eezSel=null; eezPaths.classed('sel',false); renderEezKey(); }
+    if(on){ if(tlOn) setTl(false); if(recOn) setRec(false); if(antOn) setAnt(false); if(icjOn) setIcj(false); if(clmOn) setClm(false); if(selected) select(null); eezSel=null; eezPaths.classed('sel',false); renderEezKey(); }
     document.body.classList.toggle('eezmode',on);
     gEez.style('display',on?null:'none'); eezKey.classList.toggle('show',on);
     draw();
@@ -4965,7 +5171,7 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
   function setTl(on){
     tlOn=on; tlBtn.classList.toggle('on',on); tlBtn.setAttribute('aria-pressed',on);
     if(on && card.dataset.kind==='country'){ closeCountry(); tlToast('Country lookup shows present-day data only. Leave the timeline to use it.'); }
-    if(on){ if(recOn) setRec(false); if(antOn) setAnt(false); if(clmOn) setClm(false); if(eezOn) setEez(false); if(selected) select(null); tlInitData(); }
+    if(on){ if(recOn) setRec(false); if(antOn) setAnt(false); if(icjOn) setIcj(false); if(clmOn) setClm(false); if(eezOn) setEez(false); if(selected) select(null); tlInitData(); }
     else { tlStop(); tip.style.display='none'; tlPop.classList.remove('show'); landPaths.style('fill',null).classed('unbase',false).classed('capchg',false); }
     document.body.classList.toggle('tlmode',on); document.body.classList.toggle('tlnoclaims',on&&!tlClaims);
     gTl.style('display',on?null:'none'); if(!on) gTlCap.style('display','none'); tlKey.classList.toggle('show',on); tlBar.classList.toggle('show',on);
@@ -5214,6 +5420,7 @@ const DIR_UPDATED='2027-01-02'; // the one place to change the directory date (h
   const DOC_TITLE=document.title;
   function select(id,fly){
     if(id && antOn) setAnt(false);
+    if(id && icjOn) setIcj(false);
     if(id && eezOn) setEez(false);
     if(id && clmOn && !CLAIMS.some(c=>c.entry===id)) setClm(false);
     selected=id;
